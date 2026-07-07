@@ -7,21 +7,26 @@ import org.maplibre.compose.style.LocalStyleNode
 @Composable
 internal fun SourceReferenceEffect(source: Source) {
   val node = LocalStyleNode.current
-  DisposableEffect(source) {
-    when (node.sourceManager.getBaseSource(source.id)) {
-      null -> {
-        // free to reference a new source
-        node.sourceManager.addReference(source)
-        onDispose { node.sourceManager.removeReference(source) }
+  androidx.compose.runtime.remember(source) {
+    val isBaseSource = node.sourceManager.getBaseSource(source.id)
+    if (isBaseSource == null) {
+      node.sourceManager.addReference(source)
+    } else if (isBaseSource !== source) {
+      error("Source id '${source.id}' conflicts with a base source")
+    }
+
+    object : androidx.compose.runtime.RememberObserver {
+      override fun onAbandoned() {
+        if (isBaseSource == null) {
+          node.sourceManager.removeReference(source)
+        }
       }
-      source -> {
-        // a base source was referenced; no-op
-        onDispose {}
+      override fun onForgotten() {
+        if (isBaseSource == null) {
+          node.sourceManager.removeReference(source)
+        }
       }
-      else -> {
-        // not the base source, but conflicting id with a base source
-        error("Source id '${source.id}' conflicts with a base source")
-      }
+      override fun onRemembered() {}
     }
   }
 }

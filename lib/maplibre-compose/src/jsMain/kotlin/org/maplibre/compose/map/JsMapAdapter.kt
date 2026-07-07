@@ -100,11 +100,16 @@ internal class JsMapAdapter(
   override fun setBaseStyle(style: BaseStyle) {
     if (style == lastBaseStyle) return
     lastBaseStyle = style
+    callbacks.onStyleChanged(this, null)
+    
+    impl.once("style.load") {
+      callbacks.onStyleChanged(this, JsStyle(impl))
+    }
+    
     when (style) {
       is BaseStyle.Json -> impl.setStyle(JSON.parse(style.json))
       is BaseStyle.Uri -> impl.setStyle(style.uri)
     }
-    callbacks.onStyleChanged(this, JsStyle(impl))
   }
 
   override fun setMinPitch(minPitch: Double) {
