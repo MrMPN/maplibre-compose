@@ -17,6 +17,8 @@ import org.maplibre.kmp.js.gestures.TwoFingersTouchPitchHandler
 import org.maplibre.kmp.js.gestures.TwoFingersTouchZoomRotateHandler
 import org.w3c.dom.HTMLCanvasElement
 import org.w3c.dom.HTMLElement
+import org.maplibre.kmp.js.stylespec.layers.LayerSpecification
+import org.maplibre.kmp.js.stylespec.sources.SourceSpecification
 
 /** [Map](https://maplibre.org/maplibre-gl-js/docs/API/classes/Map/) */
 public external class Map public constructor(options: MapOptions) {
@@ -36,6 +38,22 @@ public external class Map public constructor(options: MapOptions) {
   public val touchZoomRotate: TwoFingersTouchZoomRotateHandler
 
   public fun setStyle(style: dynamic)
+
+  public fun addLayer(layer: LayerSpecification, beforeId: String? = definedExternally)
+  public fun removeLayer(id: String)
+  public fun getLayer(id: String): LayerSpecification?
+
+  public fun setPaintProperty(layerId: String, name: String, value: Any?)
+  public fun setLayoutProperty(layerId: String, name: String, value: Any?)
+  public fun setFilter(layerId: String, filter: Array<Any>?)
+
+  public fun addSource(id: String, source: SourceSpecification)
+  public fun removeSource(id: String)
+  public fun getSource(id: String): dynamic
+
+  public fun addImage(id: String, image: Any, options: dynamic = definedExternally)
+  public fun removeImage(id: String)
+  public fun hasImage(id: String): Boolean
 
   public fun remove()
 
