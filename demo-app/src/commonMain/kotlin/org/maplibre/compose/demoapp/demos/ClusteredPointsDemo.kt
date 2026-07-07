@@ -75,7 +75,7 @@ object ClusteredPointsDemo : Demo {
         try {
           data = getLimeBikeStatusAsGeoJson()
           //        isLoading = false
-        } catch (e: Exception) {
+        } catch (e: Throwable) {
           e.printStackTrace()
         }
       }

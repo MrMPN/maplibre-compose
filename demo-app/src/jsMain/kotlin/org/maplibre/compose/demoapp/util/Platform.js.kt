@@ -12,7 +12,7 @@ actual object Platform {
 
   actual val version = window.navigator.appVersion
 
-  actual val supportedFeatures = emptySet<PlatformFeature>()
+  actual val supportedFeatures = setOf(PlatformFeature.LayerStyling)
 
   actual val extraDemos: List<Demo> = listOf(GestureOptionsDemo, OrnamentOptionsDemo)
 
