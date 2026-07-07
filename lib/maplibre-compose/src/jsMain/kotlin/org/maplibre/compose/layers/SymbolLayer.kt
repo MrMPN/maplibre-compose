@@ -27,252 +27,272 @@ import org.maplibre.compose.expressions.value.TextVariableAnchorOffsetValue
 import org.maplibre.compose.expressions.value.TextWritingMode
 import org.maplibre.compose.expressions.value.TranslateAnchor
 import org.maplibre.compose.sources.Source
+import org.maplibre.compose.util.toJsExpression
 
 internal actual class SymbolLayer actual constructor(id: String, source: Source) :
   FeatureLayer(source) {
-  override val impl = TODO()
+  override val impl: org.maplibre.kmp.js.stylespec.layers.LayerSpecification = js("{}")
 
-  actual override var sourceLayer: String = TODO()
+  init {
+    val spec = impl.unsafeCast<org.maplibre.kmp.js.stylespec.layers.SymbolLayerSpecification>()
+    spec.id = id
+    spec.type = "symbol"
+    spec.source = source.id
+  }
+
+  actual override var sourceLayer: String
+    get() = impl.unsafeCast<org.maplibre.kmp.js.stylespec.layers.SymbolLayerSpecification>().`source-layer` ?: ""
+    set(value) {
+      impl.unsafeCast<org.maplibre.kmp.js.stylespec.layers.SymbolLayerSpecification>().`source-layer` = value
+    }
 
   actual override fun setFilter(filter: CompiledExpression<BooleanValue>) {
-    TODO()
+    val jsFilter = filter.toJsExpression()
+    val implObj = impl.asDynamic()
+    if (jsFilter == null) {
+      js("delete implObj.filter")
+      if (map?.getLayer(id) != null) map?.setFilter(id, null)
+    } else {
+      implObj.filter = jsFilter
+      if (map?.getLayer(id) != null) map?.setFilter(id, jsFilter.unsafeCast<Array<Any>>())
+    }
   }
 
   actual fun setSymbolPlacement(placement: CompiledExpression<SymbolPlacement>) {
-    TODO()
+    setLayoutProperty("symbol-placement", placement.toJsExpression())
   }
 
   actual fun setSymbolSpacing(spacing: CompiledExpression<DpValue>) {
-    TODO()
+    setLayoutProperty("symbol-spacing", spacing.toJsExpression())
   }
 
   actual fun setSymbolAvoidEdges(avoidEdges: CompiledExpression<BooleanValue>) {
-    TODO()
+    setLayoutProperty("symbol-avoid-edges", avoidEdges.toJsExpression())
   }
 
   actual fun setSymbolSortKey(sortKey: CompiledExpression<FloatValue>) {
-    TODO()
+    setLayoutProperty("symbol-sort-key", sortKey.toJsExpression())
   }
 
   actual fun setSymbolZOrder(zOrder: CompiledExpression<SymbolZOrder>) {
-    TODO()
+    setLayoutProperty("symbol-z-order", zOrder.toJsExpression())
   }
 
   actual fun setIconAllowOverlap(allowOverlap: CompiledExpression<BooleanValue>) {
-    TODO()
+    setLayoutProperty("icon-allow-overlap", allowOverlap.toJsExpression())
   }
 
   actual fun setIconOverlap(overlap: CompiledExpression<StringValue>) {
-    TODO()
+    setLayoutProperty("icon-overlap", overlap.toJsExpression())
   }
 
   actual fun setIconIgnorePlacement(ignorePlacement: CompiledExpression<BooleanValue>) {
-    TODO()
+    setLayoutProperty("icon-ignore-placement", ignorePlacement.toJsExpression())
   }
 
   actual fun setIconOptional(optional: CompiledExpression<BooleanValue>) {
-    TODO()
+    setLayoutProperty("icon-optional", optional.toJsExpression())
   }
 
   actual fun setIconRotationAlignment(
     rotationAlignment: CompiledExpression<IconRotationAlignment>
   ) {
-    TODO()
+    setLayoutProperty("icon-rotation-alignment", rotationAlignment.toJsExpression())
   }
 
   actual fun setIconSize(size: CompiledExpression<FloatValue>) {
-    TODO()
+    setLayoutProperty("icon-size", size.toJsExpression())
   }
 
   actual fun setIconTextFit(textFit: CompiledExpression<IconTextFit>) {
-    TODO()
+    setLayoutProperty("icon-text-fit", textFit.toJsExpression())
   }
 
   actual fun setIconTextFitPadding(textFitPadding: CompiledExpression<DpPaddingValue>) {
-    TODO()
+    setLayoutProperty("icon-text-fit-padding", textFitPadding.toJsExpression())
   }
 
   actual fun setIconImage(image: CompiledExpression<ImageValue>) {
-    TODO()
+    setLayoutProperty("icon-image", image.toJsExpression())
   }
 
   actual fun setIconRotate(rotate: CompiledExpression<FloatValue>) {
-    TODO()
+    setLayoutProperty("icon-rotate", rotate.toJsExpression())
   }
 
   actual fun setIconPadding(padding: CompiledExpression<DpPaddingValue>) {
-    TODO()
+    setLayoutProperty("icon-padding", padding.toJsExpression())
   }
 
   actual fun setIconKeepUpright(keepUpright: CompiledExpression<BooleanValue>) {
-    TODO()
+    setLayoutProperty("icon-keep-upright", keepUpright.toJsExpression())
   }
 
   actual fun setIconOffset(offset: CompiledExpression<DpOffsetValue>) {
-    TODO()
+    setLayoutProperty("icon-offset", offset.toJsExpression())
   }
 
   actual fun setIconAnchor(anchor: CompiledExpression<SymbolAnchor>) {
-    TODO()
+    setLayoutProperty("icon-anchor", anchor.toJsExpression())
   }
 
   actual fun setIconPitchAlignment(pitchAlignment: CompiledExpression<IconPitchAlignment>) {
-    TODO()
+    setLayoutProperty("icon-pitch-alignment", pitchAlignment.toJsExpression())
   }
 
   actual fun setIconOpacity(opacity: CompiledExpression<FloatValue>) {
-    TODO()
+    setPaintProperty("icon-opacity", opacity.toJsExpression())
   }
 
   actual fun setIconColor(color: CompiledExpression<ColorValue>) {
-    TODO()
+    setPaintProperty("icon-color", color.toJsExpression())
   }
 
   actual fun setIconHaloColor(haloColor: CompiledExpression<ColorValue>) {
-    TODO()
+    setPaintProperty("icon-halo-color", haloColor.toJsExpression())
   }
 
   actual fun setIconHaloWidth(haloWidth: CompiledExpression<DpValue>) {
-    TODO()
+    setPaintProperty("icon-halo-width", haloWidth.toJsExpression())
   }
 
   actual fun setIconHaloBlur(haloBlur: CompiledExpression<DpValue>) {
-    TODO()
+    setPaintProperty("icon-halo-blur", haloBlur.toJsExpression())
   }
 
   actual fun setIconTranslate(translate: CompiledExpression<DpOffsetValue>) {
-    TODO()
+    setPaintProperty("icon-translate", translate.toJsExpression())
   }
 
   actual fun setIconTranslateAnchor(translateAnchor: CompiledExpression<TranslateAnchor>) {
-    TODO()
+    setPaintProperty("icon-translate-anchor", translateAnchor.toJsExpression())
   }
 
   actual fun setTextPitchAlignment(pitchAlignment: CompiledExpression<TextPitchAlignment>) {
-    TODO()
+    setLayoutProperty("text-pitch-alignment", pitchAlignment.toJsExpression())
   }
 
   actual fun setTextRotationAlignment(
     rotationAlignment: CompiledExpression<TextRotationAlignment>
   ) {
-    TODO()
+    setLayoutProperty("text-rotation-alignment", rotationAlignment.toJsExpression())
   }
 
   actual fun setTextField(field: CompiledExpression<FormattedValue>) {
-    TODO()
+    setLayoutProperty("text-field", field.toJsExpression())
   }
 
   actual fun setTextFont(font: CompiledExpression<ListValue<StringValue>>) {
-    TODO()
+    setLayoutProperty("text-font", font.toJsExpression())
   }
 
   actual fun setTextSize(size: CompiledExpression<DpValue>) {
-    TODO()
+    setLayoutProperty("text-size", size.toJsExpression())
   }
 
   actual fun setTextMaxWidth(maxWidth: CompiledExpression<FloatValue>) {
-    TODO()
+    setLayoutProperty("text-max-width", maxWidth.toJsExpression())
   }
 
   actual fun setTextLineHeight(lineHeight: CompiledExpression<FloatValue>) {
-    TODO()
+    setLayoutProperty("text-line-height", lineHeight.toJsExpression())
   }
 
   actual fun setTextLetterSpacing(letterSpacing: CompiledExpression<FloatValue>) {
-    TODO()
+    setLayoutProperty("text-letter-spacing", letterSpacing.toJsExpression())
   }
 
   actual fun setTextJustify(justify: CompiledExpression<TextJustify>) {
-    TODO()
+    setLayoutProperty("text-justify", justify.toJsExpression())
   }
 
   actual fun setTextRadialOffset(radialOffset: CompiledExpression<FloatValue>) {
-    TODO()
+    setLayoutProperty("text-radial-offset", radialOffset.toJsExpression())
   }
 
   actual fun setTextVariableAnchor(variableAnchor: CompiledExpression<ListValue<SymbolAnchor>>) {
-    TODO()
+    setLayoutProperty("text-variable-anchor", variableAnchor.toJsExpression())
   }
 
   actual fun setTextVariableAnchorOffset(
     variableAnchorOffset: CompiledExpression<TextVariableAnchorOffsetValue>
   ) {
-    TODO()
+    setLayoutProperty("text-variable-anchor-offset", variableAnchorOffset.toJsExpression())
   }
 
   actual fun setTextAnchor(anchor: CompiledExpression<SymbolAnchor>) {
-    TODO()
+    setLayoutProperty("text-anchor", anchor.toJsExpression())
   }
 
   actual fun setTextMaxAngle(maxAngle: CompiledExpression<FloatValue>) {
-    TODO()
+    setLayoutProperty("text-max-angle", maxAngle.toJsExpression())
   }
 
   actual fun setTextWritingMode(writingMode: CompiledExpression<ListValue<TextWritingMode>>) {
-    TODO()
+    setLayoutProperty("text-writing-mode", writingMode.toJsExpression())
   }
 
   actual fun setTextRotate(rotate: CompiledExpression<FloatValue>) {
-    TODO()
+    setLayoutProperty("text-rotate", rotate.toJsExpression())
   }
 
   actual fun setTextPadding(padding: CompiledExpression<DpValue>) {
-    TODO()
+    setLayoutProperty("text-padding", padding.toJsExpression())
   }
 
   actual fun setTextKeepUpright(keepUpright: CompiledExpression<BooleanValue>) {
-    TODO()
+    setLayoutProperty("text-keep-upright", keepUpright.toJsExpression())
   }
 
   actual fun setTextTransform(transform: CompiledExpression<TextTransform>) {
-    TODO()
+    setLayoutProperty("text-transform", transform.toJsExpression())
   }
 
   actual fun setTextOffset(offset: CompiledExpression<FloatOffsetValue>) {
-    TODO()
+    setLayoutProperty("text-offset", offset.toJsExpression())
   }
 
   actual fun setTextAllowOverlap(allowOverlap: CompiledExpression<BooleanValue>) {
-    TODO()
+    setLayoutProperty("text-allow-overlap", allowOverlap.toJsExpression())
   }
 
   actual fun setTextOverlap(overlap: CompiledExpression<SymbolOverlap>) {
-    TODO()
+    setLayoutProperty("text-overlap", overlap.toJsExpression())
   }
 
   actual fun setTextIgnorePlacement(ignorePlacement: CompiledExpression<BooleanValue>) {
-    TODO()
+    setLayoutProperty("text-ignore-placement", ignorePlacement.toJsExpression())
   }
 
   actual fun setTextOptional(optional: CompiledExpression<BooleanValue>) {
-    TODO()
+    setLayoutProperty("text-optional", optional.toJsExpression())
   }
 
   actual fun setTextOpacity(opacity: CompiledExpression<FloatValue>) {
-    TODO()
+    setPaintProperty("text-opacity", opacity.toJsExpression())
   }
 
   actual fun setTextColor(color: CompiledExpression<ColorValue>) {
-    TODO()
+    setPaintProperty("text-color", color.toJsExpression())
   }
 
   actual fun setTextHaloColor(haloColor: CompiledExpression<ColorValue>) {
-    TODO()
+    setPaintProperty("text-halo-color", haloColor.toJsExpression())
   }
 
   actual fun setTextHaloWidth(haloWidth: CompiledExpression<DpValue>) {
-    TODO()
+    setPaintProperty("text-halo-width", haloWidth.toJsExpression())
   }
 
   actual fun setTextHaloBlur(haloBlur: CompiledExpression<DpValue>) {
-    TODO()
+    setPaintProperty("text-halo-blur", haloBlur.toJsExpression())
   }
 
   actual fun setTextTranslate(translate: CompiledExpression<DpOffsetValue>) {
-    TODO()
+    setPaintProperty("text-translate", translate.toJsExpression())
   }
 
   actual fun setTextTranslateAnchor(translateAnchor: CompiledExpression<TranslateAnchor>) {
-    TODO()
+    setPaintProperty("text-translate-anchor", translateAnchor.toJsExpression())
   }
 }

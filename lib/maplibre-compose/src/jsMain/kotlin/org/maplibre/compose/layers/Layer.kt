@@ -1,28 +1,63 @@
 package org.maplibre.compose.layers
 
+import org.maplibre.kmp.js.stylespec.layers.LayerSpecification
+
 internal actual sealed class Layer {
-  abstract val impl: Nothing
+  internal abstract val impl: LayerSpecification
+
+  internal var map: org.maplibre.kmp.js.map.Map? = null
 
   actual val id: String
-    get() = TODO()
+    get() = impl.id
 
   actual var minZoom: Float
-    get() = TODO()
+    get() = impl.minzoom?.toFloat() ?: 0f
     set(value) {
-      TODO()
+      impl.minzoom = value
     }
 
   actual var maxZoom: Float
-    get() = TODO()
+    get() = impl.maxzoom?.toFloat() ?: 24f
     set(value) {
-      TODO()
+      impl.maxzoom = value
     }
 
   actual var visible: Boolean
-    get() = TODO()
+    get() = impl.asDynamic().layout?.visibility == "visible"
     set(value) {
-      TODO()
+      val layout = impl.asDynamic().layout ?: js("{}")
+      layout.visibility = if (value) "visible" else "none"
+      impl.asDynamic().layout = layout
+      if (map?.getLayer(id) != null) {
+        map?.setLayoutProperty(id, "visibility", if (value) "visible" else "none")
+      }
     }
 
   override fun toString() = "${this::class.simpleName}(id=\"$id\")"
+
+  internal fun setPaintProperty(name: String, value: Any?) {
+    val paint = impl.asDynamic().paint ?: js("{}")
+    if (value == null) {
+      js("delete paint[name]")
+    } else {
+      paint[name] = value
+    }
+    impl.asDynamic().paint = paint
+    if (map?.getLayer(id) != null) {
+      map?.setPaintProperty(id, name, value)
+    }
+  }
+
+  internal fun setLayoutProperty(name: String, value: Any?) {
+    val layout = impl.asDynamic().layout ?: js("{}")
+    if (value == null) {
+      js("delete layout[name]")
+    } else {
+      layout[name] = value
+    }
+    impl.asDynamic().layout = layout
+    if (map?.getLayer(id) != null) {
+      map?.setLayoutProperty(id, name, value)
+    }
+  }
 }

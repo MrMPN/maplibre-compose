@@ -1,3 +1,5 @@
 package org.maplibre.compose.layers
 
-internal actual class UnknownLayer(override val impl: Nothing) : Layer()
+import org.maplibre.kmp.js.stylespec.layers.LayerSpecification
+
+internal actual class UnknownLayer(override val impl: LayerSpecification) : Layer()

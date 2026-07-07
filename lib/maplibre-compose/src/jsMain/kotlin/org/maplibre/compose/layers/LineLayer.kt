@@ -13,78 +13,99 @@ import org.maplibre.compose.expressions.value.TranslateAnchor
 import org.maplibre.compose.expressions.value.VectorValue
 import org.maplibre.compose.sources.Source
 
+import org.maplibre.compose.util.toJsExpression
+
 internal actual class LineLayer actual constructor(id: String, source: Source) :
   FeatureLayer(source) {
 
-  override val impl = TODO()
+  override val impl: org.maplibre.kmp.js.stylespec.layers.LayerSpecification = js("{}")
 
-  actual override var sourceLayer: String = TODO()
+  init {
+    val spec = impl.unsafeCast<org.maplibre.kmp.js.stylespec.layers.LineLayerSpecification>()
+    spec.id = id
+    spec.type = "line"
+    spec.source = source.id
+  }
+
+  actual override var sourceLayer: String
+    get() = impl.unsafeCast<org.maplibre.kmp.js.stylespec.layers.LineLayerSpecification>().`source-layer` ?: ""
+    set(value) {
+      impl.unsafeCast<org.maplibre.kmp.js.stylespec.layers.LineLayerSpecification>().`source-layer` = value
+    }
 
   actual override fun setFilter(filter: CompiledExpression<BooleanValue>) {
-    TODO()
+    val jsFilter = filter.toJsExpression()
+    val implObj = impl.asDynamic()
+    if (jsFilter == null) {
+      js("delete implObj.filter")
+      if (map?.getLayer(id) != null) map?.setFilter(id, null)
+    } else {
+      implObj.filter = jsFilter
+      if (map?.getLayer(id) != null) map?.setFilter(id, jsFilter.unsafeCast<Array<Any>>())
+    }
   }
 
   actual fun setLineCap(cap: CompiledExpression<LineCap>) {
-    TODO()
+    setLayoutProperty("line-cap", cap.toJsExpression())
   }
 
   actual fun setLineJoin(join: CompiledExpression<LineJoin>) {
-    TODO()
+    setLayoutProperty("line-join", join.toJsExpression())
   }
 
   actual fun setLineMiterLimit(miterLimit: CompiledExpression<FloatValue>) {
-    TODO()
+    setLayoutProperty("line-miter-limit", miterLimit.toJsExpression())
   }
 
   actual fun setLineRoundLimit(roundLimit: CompiledExpression<FloatValue>) {
-    TODO()
+    setLayoutProperty("line-round-limit", roundLimit.toJsExpression())
   }
 
   actual fun setLineSortKey(sortKey: CompiledExpression<FloatValue>) {
-    TODO()
+    setLayoutProperty("line-sort-key", sortKey.toJsExpression())
   }
 
   actual fun setLineOpacity(opacity: CompiledExpression<FloatValue>) {
-    TODO()
+    setPaintProperty("line-opacity", opacity.toJsExpression())
   }
 
   actual fun setLineColor(color: CompiledExpression<ColorValue>) {
-    TODO()
+    setPaintProperty("line-color", color.toJsExpression())
   }
 
   actual fun setLineTranslate(translate: CompiledExpression<DpOffsetValue>) {
-    TODO()
+    setPaintProperty("line-translate", translate.toJsExpression())
   }
 
   actual fun setLineTranslateAnchor(translateAnchor: CompiledExpression<TranslateAnchor>) {
-    TODO()
+    setPaintProperty("line-translate-anchor", translateAnchor.toJsExpression())
   }
 
   actual fun setLineWidth(width: CompiledExpression<DpValue>) {
-    TODO()
+    setPaintProperty("line-width", width.toJsExpression())
   }
 
   actual fun setLineGapWidth(gapWidth: CompiledExpression<DpValue>) {
-    TODO()
+    setPaintProperty("line-gap-width", gapWidth.toJsExpression())
   }
 
   actual fun setLineOffset(offset: CompiledExpression<DpValue>) {
-    TODO()
+    setPaintProperty("line-offset", offset.toJsExpression())
   }
 
   actual fun setLineBlur(blur: CompiledExpression<DpValue>) {
-    TODO()
+    setPaintProperty("line-blur", blur.toJsExpression())
   }
 
   actual fun setLineDasharray(dasharray: CompiledExpression<VectorValue<Number>>) {
-    TODO()
+    setPaintProperty("line-dasharray", dasharray.toJsExpression())
   }
 
   actual fun setLinePattern(pattern: CompiledExpression<ImageValue>) {
-    TODO()
+    setPaintProperty("line-pattern", pattern.toJsExpression())
   }
 
   actual fun setLineGradient(gradient: CompiledExpression<ColorValue>) {
-    TODO()
+    setPaintProperty("line-gradient", gradient.toJsExpression())
   }
 }

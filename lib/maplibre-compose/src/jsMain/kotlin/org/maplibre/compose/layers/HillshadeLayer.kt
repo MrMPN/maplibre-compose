@@ -6,31 +6,40 @@ import org.maplibre.compose.expressions.value.FloatValue
 import org.maplibre.compose.expressions.value.IlluminationAnchor
 import org.maplibre.compose.sources.Source
 
+import org.maplibre.compose.util.toJsExpression
+
 internal actual class HillshadeLayer actual constructor(id: String, actual val source: Source) :
   Layer() {
-  override val impl = TODO()
+  override val impl: org.maplibre.kmp.js.stylespec.layers.LayerSpecification = js("{}")
+
+  init {
+    val spec = impl.unsafeCast<org.maplibre.kmp.js.stylespec.layers.HillshadeLayerSpecification>()
+    spec.id = id
+    spec.type = "hillshade"
+    spec.source = source.id
+  }
 
   actual fun setHillshadeIlluminationDirection(direction: CompiledExpression<FloatValue>) {
-    TODO()
+    setPaintProperty("hillshade-illumination-direction", direction.toJsExpression())
   }
 
   actual fun setHillshadeIlluminationAnchor(anchor: CompiledExpression<IlluminationAnchor>) {
-    TODO()
+    setPaintProperty("hillshade-illumination-anchor", anchor.toJsExpression())
   }
 
   actual fun setHillshadeExaggeration(exaggeration: CompiledExpression<FloatValue>) {
-    TODO()
+    setPaintProperty("hillshade-exaggeration", exaggeration.toJsExpression())
   }
 
   actual fun setHillshadeShadowColor(shadowColor: CompiledExpression<ColorValue>) {
-    TODO()
+    setPaintProperty("hillshade-shadow-color", shadowColor.toJsExpression())
   }
 
   actual fun setHillshadeHighlightColor(highlightColor: CompiledExpression<ColorValue>) {
-    TODO()
+    setPaintProperty("hillshade-highlight-color", highlightColor.toJsExpression())
   }
 
   actual fun setHillshadeAccentColor(accentColor: CompiledExpression<ColorValue>) {
-    TODO()
+    setPaintProperty("hillshade-accent-color", accentColor.toJsExpression())
   }
 }

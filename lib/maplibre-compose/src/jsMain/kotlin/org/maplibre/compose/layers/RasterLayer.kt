@@ -6,39 +6,48 @@ import org.maplibre.compose.expressions.value.MillisecondsValue
 import org.maplibre.compose.expressions.value.RasterResampling
 import org.maplibre.compose.sources.Source
 
+import org.maplibre.compose.util.toJsExpression
+
 internal actual class RasterLayer actual constructor(id: String, actual val source: Source) :
   Layer() {
-  override val impl = TODO()
+  override val impl: org.maplibre.kmp.js.stylespec.layers.LayerSpecification = js("{}")
+
+  init {
+    val spec = impl.unsafeCast<org.maplibre.kmp.js.stylespec.layers.RasterLayerSpecification>()
+    spec.id = id
+    spec.type = "raster"
+    spec.source = source.id
+  }
 
   actual fun setRasterOpacity(opacity: CompiledExpression<FloatValue>) {
-    TODO()
+    setPaintProperty("raster-opacity", opacity.toJsExpression())
   }
 
   actual fun setRasterHueRotate(hueRotate: CompiledExpression<FloatValue>) {
-    TODO()
+    setPaintProperty("raster-hue-rotate", hueRotate.toJsExpression())
   }
 
   actual fun setRasterBrightnessMin(brightnessMin: CompiledExpression<FloatValue>) {
-    TODO()
+    setPaintProperty("raster-brightness-min", brightnessMin.toJsExpression())
   }
 
   actual fun setRasterBrightnessMax(brightnessMax: CompiledExpression<FloatValue>) {
-    TODO()
+    setPaintProperty("raster-brightness-max", brightnessMax.toJsExpression())
   }
 
   actual fun setRasterSaturation(saturation: CompiledExpression<FloatValue>) {
-    TODO()
+    setPaintProperty("raster-saturation", saturation.toJsExpression())
   }
 
   actual fun setRasterContrast(contrast: CompiledExpression<FloatValue>) {
-    TODO()
+    setPaintProperty("raster-contrast", contrast.toJsExpression())
   }
 
   actual fun setRasterResampling(resampling: CompiledExpression<RasterResampling>) {
-    TODO()
+    setPaintProperty("raster-resampling", resampling.toJsExpression())
   }
 
   actual fun setRasterFadeDuration(fadeDuration: CompiledExpression<MillisecondsValue>) {
-    TODO()
+    setPaintProperty("raster-fade-duration", fadeDuration.toJsExpression())
   }
 }

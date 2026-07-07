@@ -7,33 +7,54 @@ import org.maplibre.compose.expressions.value.DpValue
 import org.maplibre.compose.expressions.value.FloatValue
 import org.maplibre.compose.sources.Source
 
+import org.maplibre.compose.util.toJsExpression
+
 internal actual class HeatmapLayer actual constructor(id: String, source: Source) :
   FeatureLayer(source) {
-  override val impl = TODO()
+  override val impl: org.maplibre.kmp.js.stylespec.layers.LayerSpecification = js("{}")
 
-  actual override var sourceLayer: String = TODO()
+  init {
+    val spec = impl.unsafeCast<org.maplibre.kmp.js.stylespec.layers.HeatmapLayerSpecification>()
+    spec.id = id
+    spec.type = "heatmap"
+    spec.source = source.id
+  }
+
+  actual override var sourceLayer: String
+    get() = impl.unsafeCast<org.maplibre.kmp.js.stylespec.layers.HeatmapLayerSpecification>().`source-layer` ?: ""
+    set(value) {
+      impl.unsafeCast<org.maplibre.kmp.js.stylespec.layers.HeatmapLayerSpecification>().`source-layer` = value
+    }
 
   actual override fun setFilter(filter: CompiledExpression<BooleanValue>) {
-    TODO()
+    val jsFilter = filter.toJsExpression()
+    val implObj = impl.asDynamic()
+    if (jsFilter == null) {
+      js("delete implObj.filter")
+      if (map?.getLayer(id) != null) map?.setFilter(id, null)
+    } else {
+      implObj.filter = jsFilter
+      if (map?.getLayer(id) != null) map?.setFilter(id, jsFilter.unsafeCast<Array<Any>>())
+    }
   }
 
   actual fun setHeatmapRadius(radius: CompiledExpression<DpValue>) {
-    TODO()
+    setPaintProperty("heatmap-radius", radius.toJsExpression())
   }
 
   actual fun setHeatmapWeight(weight: CompiledExpression<FloatValue>) {
-    TODO()
+    setPaintProperty("heatmap-weight", weight.toJsExpression())
   }
 
   actual fun setHeatmapIntensity(intensity: CompiledExpression<FloatValue>) {
-    TODO()
+    setPaintProperty("heatmap-intensity", intensity.toJsExpression())
   }
 
   actual fun setHeatmapColor(color: CompiledExpression<ColorValue>) {
-    TODO()
+    setPaintProperty("heatmap-color", color.toJsExpression())
   }
 
   actual fun setHeatmapOpacity(opacity: CompiledExpression<FloatValue>) {
-    TODO()
+    setPaintProperty("heatmap-opacity", opacity.toJsExpression())
   }
 }

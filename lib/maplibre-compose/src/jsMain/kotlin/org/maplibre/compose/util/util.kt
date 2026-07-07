@@ -11,6 +11,20 @@ import org.maplibre.kmp.js.geometry.LngLatBounds
 import org.maplibre.kmp.js.geometry.Point
 import org.maplibre.kmp.js.map.PaddingOptions
 import org.maplibre.spatialk.geojson.BoundingBox
+import androidx.compose.ui.graphics.toArgb
+import org.maplibre.compose.expressions.ast.BooleanLiteral
+import org.maplibre.compose.expressions.ast.ColorLiteral
+import org.maplibre.compose.expressions.ast.CompiledExpression
+import org.maplibre.compose.expressions.ast.CompiledFunctionCall
+import org.maplibre.compose.expressions.ast.CompiledListLiteral
+import org.maplibre.compose.expressions.ast.CompiledMapLiteral
+import org.maplibre.compose.expressions.ast.CompiledOptions
+import org.maplibre.compose.expressions.ast.DpPaddingLiteral
+import org.maplibre.compose.expressions.ast.FloatLiteral
+import org.maplibre.compose.expressions.ast.NullLiteral
+import org.maplibre.compose.expressions.ast.OffsetLiteral
+import org.maplibre.compose.expressions.ast.StringLiteral
+import kotlin.js.json
 import org.maplibre.spatialk.geojson.Position
 
 internal fun Alignment.toControlPosition(layoutDir: LayoutDirection): String {
@@ -54,3 +68,49 @@ internal fun LngLatBounds.toBoundingBox() =
 
 internal fun BoundingBox.toLatLngBounds() =
   LngLatBounds(sw = southwest.toLngLat(), ne = northeast.toLngLat())
+
+
+internal fun CompiledExpression<*>.toJsExpression(inLiteral: Boolean = false): Any? =
+  when (this) {
+    NullLiteral -> null
+    is BooleanLiteral -> value
+    is FloatLiteral -> value
+    is StringLiteral -> value
+    is OffsetLiteral -> {
+      val arr = arrayOf(value.x, value.y)
+      if (inLiteral) arr else arrayOf("literal", arr)
+    }
+    is ColorLiteral -> {
+      value.toArgb().let {
+        "rgba(${(it shr 16) and 0xFF}, ${(it shr 8) and 0xFF}, ${it and 0xFF}, ${value.alpha})"
+      }
+    }
+    is DpPaddingLiteral -> {
+      val arr = arrayOf(
+        value.calculateTopPadding().value,
+        value.calculateRightPadding(LayoutDirection.Ltr).value,
+        value.calculateBottomPadding().value,
+        value.calculateLeftPadding(LayoutDirection.Ltr).value
+      )
+      if (inLiteral) arr else arrayOf("literal", arr)
+    }
+    is CompiledFunctionCall -> {
+      val arr = arrayOfNulls<Any?>(args.size + 1)
+      arr[0] = name
+      args.forEachIndexed { i, v -> arr[i + 1] = v.toJsExpression(inLiteral || isLiteralArg(i)) }
+      arr
+    }
+    is CompiledListLiteral<*> -> {
+      val arr = Array(value.size) { i -> value[i].toJsExpression(true) }
+      if (inLiteral) arr else arrayOf("literal", arr)
+    }
+    is CompiledMapLiteral<*> -> {
+      val pairs = value.map { (k, v) -> k to v.toJsExpression(true) }.toTypedArray()
+      val obj = json(*pairs)
+      if (inLiteral) obj else arrayOf("literal", obj)
+    }
+    is CompiledOptions<*> -> {
+      val pairs = value.map { (k, v) -> k to v.toJsExpression(inLiteral) }.toTypedArray()
+      json(*pairs)
+    }
+  }

@@ -9,46 +9,67 @@ import org.maplibre.compose.expressions.value.ImageValue
 import org.maplibre.compose.expressions.value.TranslateAnchor
 import org.maplibre.compose.sources.Source
 
+import org.maplibre.compose.util.toJsExpression
+
 internal actual class FillLayer actual constructor(id: String, source: Source) :
   FeatureLayer(source) {
 
-  override val impl = TODO()
+  override val impl: org.maplibre.kmp.js.stylespec.layers.LayerSpecification = js("{}")
 
-  actual override var sourceLayer: String = TODO()
+  init {
+    val spec = impl.unsafeCast<org.maplibre.kmp.js.stylespec.layers.FillLayerSpecification>()
+    spec.id = id
+    spec.type = "fill"
+    spec.source = source.id
+  }
+
+  actual override var sourceLayer: String
+    get() = impl.unsafeCast<org.maplibre.kmp.js.stylespec.layers.FillLayerSpecification>().`source-layer` ?: ""
+    set(value) {
+      impl.unsafeCast<org.maplibre.kmp.js.stylespec.layers.FillLayerSpecification>().`source-layer` = value
+    }
 
   actual override fun setFilter(filter: CompiledExpression<BooleanValue>) {
-    TODO()
+    val jsFilter = filter.toJsExpression()
+    val implObj = impl.asDynamic()
+    if (jsFilter == null) {
+      js("delete implObj.filter")
+      if (map?.getLayer(id) != null) map?.setFilter(id, null)
+    } else {
+      implObj.filter = jsFilter
+      if (map?.getLayer(id) != null) map?.setFilter(id, jsFilter.unsafeCast<Array<Any>>())
+    }
   }
 
   actual fun setFillSortKey(sortKey: CompiledExpression<FloatValue>) {
-    TODO()
+    setLayoutProperty("fill-sort-key", sortKey.toJsExpression())
   }
 
   actual fun setFillAntialias(antialias: CompiledExpression<BooleanValue>) {
-    TODO()
+    setPaintProperty("fill-antialias", antialias.toJsExpression())
   }
 
   actual fun setFillOpacity(opacity: CompiledExpression<FloatValue>) {
-    TODO()
+    setPaintProperty("fill-opacity", opacity.toJsExpression())
   }
 
   actual fun setFillColor(color: CompiledExpression<ColorValue>) {
-    TODO()
+    setPaintProperty("fill-color", color.toJsExpression())
   }
 
   actual fun setFillOutlineColor(outlineColor: CompiledExpression<ColorValue>) {
-    TODO()
+    setPaintProperty("fill-outline-color", outlineColor.toJsExpression())
   }
 
   actual fun setFillTranslate(translate: CompiledExpression<DpOffsetValue>) {
-    TODO()
+    setPaintProperty("fill-translate", translate.toJsExpression())
   }
 
   actual fun setFillTranslateAnchor(translateAnchor: CompiledExpression<TranslateAnchor>) {
-    TODO()
+    setPaintProperty("fill-translate-anchor", translateAnchor.toJsExpression())
   }
 
   actual fun setFillPattern(pattern: CompiledExpression<ImageValue>) {
-    TODO()
+    setPaintProperty("fill-pattern", pattern.toJsExpression())
   }
 }
